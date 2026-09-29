@@ -561,17 +561,6 @@ function RoomMesh({
         </mesh>
       ))}
 
-      {clickable && room.beschikbaar !== undefined && (
-        <mesh position={[rect.w / 2 - 8, topY + 1.2, -rect.h / 2 + 8]}>
-          <sphereGeometry args={[3.2, 12, 12]} />
-          <meshStandardMaterial
-            color={room.beschikbaar ? "#10B981" : "#EF4444"}
-            emissive={room.beschikbaar ? "#10B981" : "#EF4444"}
-            emissiveIntensity={0.35}
-          />
-        </mesh>
-      )}
-
       {showLabel && (
         <Html
           position={[0, topY + 0.5, 0]}

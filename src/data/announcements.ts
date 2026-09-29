@@ -3,6 +3,13 @@ import type { Announcement } from "../types"
 /** Site-nieuws over HANS zelf — geen persoonlijke meldingen. Nieuwste eerst. */
 export const announcements: Announcement[] = [
   {
+    id: 3,
+    titel: "Nieuwe 3D-campuskaart",
+    datum: "29 sep 2026",
+    tekst:
+      "Vandaag is een nieuwe 3D-kaart toegevoegd: het volledige Arnhem-campusoverzicht, plus een gedetailleerdere gebouwweergave met vleugels, parkeerplaatsen, bushaltes en wegen.",
+  },
+  {
     id: 1,
     titel: "Homepage gelanceerd",
     datum: "25 sep 2026",

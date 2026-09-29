@@ -17,7 +17,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Urls } from "../data/urls";
 import type { Page } from "../types";
 
-const FloorMap3D = lazy(() => import("@/components/FloorMap3D"));
+const ArnhemCampusOverviewMap = lazy(
+  () => import("@/components/ArnhemCampusOverviewMap")
+);
 
 const primarySystems = [
   {
@@ -162,17 +164,16 @@ export function Home({ onNavigate }: { onNavigate: (page: Page) => void }) {
                   </div>
                 }
               >
-                <FloorMap3D
-                  floor={0}
-                  selectedRoom={null}
-                  onSelectRoom={() => {}}
+                <ArnhemCampusOverviewMap
+                  selectedBuildingId={null}
+                  onSelectBuilding={() => {}}
                   preview
                 />
               </Suspense>
             </div>
             <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-slate-900/55 via-slate-900/20 to-transparent px-5 pb-4 pt-16">
               <span className="inline-flex items-center gap-1.5 font-poppins text-sm font-semibold text-white">
-                Bekijk 3D plattegrond
+                Bekijk campuskaart
                 <ArrowRight
                   size={14}
                   className="transition-transform group-hover:translate-x-0.5"

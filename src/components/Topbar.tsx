@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { announcements } from "../data/announcements";
 import { navItems } from "../data/navigation";
@@ -12,6 +12,7 @@ interface TopbarProps {
 export function Topbar({ active, onNavigate }: TopbarProps) {
   const [updatesOpen, setUpdatesOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const updatesRef = useRef<HTMLDivElement>(null);
   const latest = announcements[0];
 
   useEffect(() => {
@@ -22,6 +23,26 @@ export function Topbar({ active, onNavigate }: TopbarProps) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
+
+  useEffect(() => {
+    if (!updatesOpen) return;
+
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (target && updatesRef.current?.contains(target)) return;
+      setUpdatesOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setUpdatesOpen(false);
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [updatesOpen]);
 
   const handleNavigate = (page: Page) => {
     onNavigate(page);
@@ -59,9 +80,13 @@ export function Topbar({ active, onNavigate }: TopbarProps) {
           ))}
         </nav>
 
-        <div className="relative ml-auto hidden shrink-0 items-center gap-3 md:flex">
+        <div
+          ref={updatesRef}
+          className="relative ml-auto hidden shrink-0 items-center gap-3 md:flex"
+        >
           <IssueNote variant="bar" />
           <button
+            type="button"
             onClick={() => setUpdatesOpen((open) => !open)}
             aria-expanded={updatesOpen}
             className="w-[330px] rounded-[10px] bg-indigo-50 p-2.5 text-left transition-shadow hover:shadow-md"
