@@ -113,7 +113,14 @@ export const CAMPUS_CITIES: CampusCity[] = [
   {
     id: "nijmegen",
     label: "Nijmegen",
-    buildings: [],
+    /** Shown on the real 3D map; no indoor floor plans yet. */
+    buildings: [
+      { id: "k33", label: "K33", address: "Kapittelweg 33", available: false },
+      { id: "k35", label: "K35", address: "Kapittelweg 35", available: false },
+      { id: "lvs2", label: "LvS 2", address: "Laan van Scheut 2", available: false },
+      { id: "lvs10", label: "LvS 10", address: "Laan van Scheut 10", available: false },
+      { id: "vg75", label: "VG75", address: "Verlengde Groenestraat 75", available: false },
+    ],
   },
 ];
 

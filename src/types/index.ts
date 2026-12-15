@@ -22,6 +22,8 @@ export type RoomType =
   | "han_datalab"
   | "media_lab"
   | "usability_lab"
+  | "printen"
+  | "toilet"
 
 export interface RoomColor {
   fill: string

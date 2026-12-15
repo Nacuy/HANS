@@ -13,6 +13,8 @@ import { FLOOR_DATA, ROOM_TYPES } from "@/data/floorPlan"
 import type { FloorData, FloorRoom, PlanSide, StairDirection } from "@/types"
 
 const SVG_WIDTH = 800
+/** Same page colour as the campus map. */
+const BACKGROUND = "#F3F0EE"
 const ROOM_HEIGHT = 14
 const SLAB_THICKNESS = 2
 const WALL_HEIGHT = ROOM_HEIGHT - SLAB_THICKNESS
@@ -413,14 +415,21 @@ function RoomMesh({
   const [hovered, setHovered] = useState(false)
   const { controls } = useThree()
   const cfg = room.colorOverride ?? ROOM_TYPES[room.type]
-  const isTrap = room.id.startsWith("_")
+  const isTrap = room.type === "trap"
   const clickable = interactive && canSelectRoom(room)
   const rect = roomRect(room)
   const center = roomCenter(room, viewBoxHeight)
   const { x, z } = center
   const polygon = roomLocalPolygon(room, viewBoxHeight)
-  const showLabel = interactive && rect.w > 45 && rect.h > 35
-  const showSubLabel = rect.h > 60 && room.type !== "overig" && !isTrap
+  const showLabel =
+    interactive && rect.w > 45 && rect.h > 35 && room.naam !== "Gang"
+  /** Rooms without a known number (ids starting with "_") show their name. */
+  const title = room.id.startsWith("_") ? room.naam : room.id
+  const showSubLabel =
+    rect.h > 60 &&
+    room.type !== "overig" &&
+    !isTrap &&
+    ROOM_TYPES[room.type].label !== title
   const walled = hasWalls(room)
   const stairwell = isStairwell(room)
   const topY = walled || stairwell ? ROOM_HEIGHT : SLAB_THICKNESS
@@ -612,17 +621,18 @@ function RoomMesh({
                   fontWeight: 700,
                 }}
               >
-                {room.id.length <= 6 ? room.id : room.id.slice(0, 7)}
+                {title.length <= 14 ? title : title.slice(0, 13) + "…"}
               </div>
               {showSubLabel && (
                 <div
                   style={{
                     color: selected
                       ? "rgba(255,255,255,0.85)"
-                      : cfg.stroke,
+                      : cfg.textColor,
                     fontSize: 8,
+                    fontWeight: 500,
                     marginTop: 1,
-                    opacity: 0.9,
+                    opacity: 0.75,
                   }}
                 >
                   {ROOM_TYPES[room.type].label}
@@ -677,14 +687,14 @@ function FloorSlab({
         receiveShadow
       >
         <boxGeometry args={[plateW, 3, plateD]} />
-        <meshStandardMaterial color="#F1F5F9" roughness={0.9} />
+        <meshLambertMaterial color="#E9E4DE" />
       </mesh>
       <mesh
         position={[bounds.centerX, 0.2, bounds.centerZ]}
         rotation={[-Math.PI / 2, 0, 0]}
       >
         <planeGeometry args={[plateW - 8, plateD - 8]} />
-        <meshBasicMaterial color="#F8FAFC" />
+        <meshBasicMaterial color="#FBFAF8" toneMapped={false} />
       </mesh>
 
       {data.kamers.map((room) => (
@@ -896,16 +906,21 @@ function Scene({
 
   return (
     <>
-      <color attach="background" args={["#EEF2F7"]} />
-      <ambientLight intensity={0.9} />
+      <color attach="background" args={[BACKGROUND]} />
+      <ambientLight intensity={0.6} />
       <directionalLight
-        position={[180, 320, 120]}
-        intensity={1.1}
+        position={[-180, 320, 140]}
+        intensity={1.6}
         castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+        shadow-bias={-0.0004}
+        shadow-camera-left={-600}
+        shadow-camera-right={600}
+        shadow-camera-top={600}
+        shadow-camera-bottom={-600}
       />
-      <hemisphereLight args={["#ffffff", "#cbd5e1", 0.4]} />
+      <hemisphereLight args={["#F8FAFC", "#8A827A", 0.35]} />
 
       <FloorSlab
         key={`base-${baseFloor}`}
@@ -931,27 +946,28 @@ function Scene({
         />
       )}
 
-      <mesh
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, -8, 0]}
-        receiveShadow
-      >
+      {/* Endless ground in the page colour (no visible edge) + soft shadow catcher. */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -8, 0]}>
+        <planeGeometry args={[20000, 20000]} />
+        <meshBasicMaterial color={BACKGROUND} toneMapped={false} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -7.9, 0]} receiveShadow>
         <planeGeometry args={[SVG_WIDTH * 3, groundH * 3]} />
-        <meshStandardMaterial color="#E2E8F0" />
+        <shadowMaterial opacity={0.12} depthWrite={false} />
       </mesh>
 
       <MapControls
         makeDefault
         enableDamping
         dampingFactor={0.08}
-        enableRotate={false}
+        enableRotate={!preview}
         enablePan={!preview}
         enableZoom={!preview}
         autoRotate={preview}
         autoRotateSpeed={0.45}
-        /* Keep the CameraFit pitch locked — drag must never tilt. */
-        minPolarAngle={CAMERA_POLAR}
-        maxPolarAngle={CAMERA_POLAR}
+        /* Same feel as the campus map: right-drag rotates and tilts a little. */
+        minPolarAngle={THREE.MathUtils.degToRad(5)}
+        maxPolarAngle={THREE.MathUtils.degToRad(60)}
         minDistance={150}
         maxDistance={2800}
         target={[0, 0, 0]}
@@ -961,16 +977,26 @@ function Scene({
         mouseButtons={{
           LEFT: THREE.MOUSE.PAN,
           MIDDLE: THREE.MOUSE.DOLLY,
-          RIGHT: THREE.MOUSE.PAN,
+          RIGHT: THREE.MOUSE.ROTATE,
         }}
         touches={{
           ONE: THREE.TOUCH.PAN,
-          TWO: THREE.TOUCH.DOLLY_PAN,
+          TWO: THREE.TOUCH.DOLLY_ROTATE,
         }}
       />
       <CameraFit floor={incomingFloor ?? baseFloor} />
     </>
   )
+}
+
+/** Reports once the first few frames are on screen (shaders compiled). */
+function ReadySignal({ onReady }: { onReady: () => void }) {
+  const frames = useRef(0)
+  useFrame(() => {
+    frames.current += 1
+    if (frames.current === 3) onReady()
+  })
+  return null
 }
 
 export default function FloorMap3D({
@@ -979,14 +1005,16 @@ export default function FloorMap3D({
   onSelectRoom,
   preview = false,
 }: FloorMap3DProps) {
+  const [ready, setReady] = useState(false)
   return (
     <div
-      className={`floor-map-3d h-full w-full overflow-hidden rounded-xl bg-slate-100 ${
+      className={`floor-map-3d h-full w-full overflow-hidden rounded-xl transition-opacity duration-500 ease-out ${
         preview ? "pointer-events-none" : ""
       }`}
+      style={{ background: BACKGROUND, opacity: ready ? 1 : 0 }}
     >
       <Canvas
-        shadows
+        shadows="soft"
         camera={{
           position: [0, 620, 380],
           fov: 38,
@@ -1008,6 +1036,7 @@ export default function FloorMap3D({
           onSelectRoom={onSelectRoom}
           preview={preview}
         />
+        <ReadySignal onReady={() => setReady(true)} />
       </Canvas>
     </div>
   )
