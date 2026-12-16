@@ -27,10 +27,9 @@ import {
   type CampusCityId,
 } from "../data/campusLocations"
 import { FLOOR_DATA, ROOM_TYPES } from "../data/floorPlan"
-import ArnhemCampusOverviewMap from "@/components/ArnhemCampusOverviewMap"
-import ArnhemR26WingMap from "@/components/ArnhemR26WingMap"
 
 const FloorMap3D = lazy(() => import("@/components/FloorMap3D"))
+const HanCampus3DMap = lazy(() => import("@/components/HanCampus3DMap"))
 
 function pickerButtonClass(active: boolean, square = false) {
   return `${square ? "h-9 w-9 text-sm" : "h-9 px-2.5 text-xs"} rounded-lg font-poppins font-bold transition-all ${
@@ -205,14 +204,14 @@ export function Locations() {
     wingId === DEFAULT_WING_ID &&
     wing?.available === true
 
-  const showCampusOverview = cityId === "arnhem" && buildingId === null
+  const showCampusOverview = buildingId === null
   const showWingMap =
     cityId === "arnhem" && buildingId === "r26" && wingId === null
   const showUnavailable =
     !showCampusOverview &&
     !showWingMap &&
     !hasFloorPlan &&
-    (buildingId !== null || cityId !== "arnhem")
+    buildingId !== null
 
   const handleCityChange = (nextCityId: CampusCityId) => {
     setCityId(nextCityId)
@@ -323,21 +322,39 @@ export function Locations() {
 
       {showCampusOverview && (
         <Card className="flex min-h-[320px] flex-1 flex-col overflow-hidden p-3 md:min-h-[480px] md:p-4">
-          <ArnhemCampusOverviewMap
-            selectedBuildingId={null}
-            onSelectBuilding={handleBuildingSelect}
-            floatingTip={<R26MapTip onGo={goToR26WingB} />}
-          />
+            <div className="min-h-0 flex-1">
+              <Suspense fallback={null}>
+                <HanCampus3DMap
+                  campus={cityId}
+                  renderBuildingAction={(id) =>
+                    cityId === "arnhem" && id === DEFAULT_BUILDING_ID ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        className="mt-2 h-7 w-full bg-[#B70035] font-poppins text-xs hover:bg-[#9a002d]"
+                        onClick={() => handleBuildingSelect(id)}
+                      >
+                        Bekijk vleugels <ArrowRight />
+                      </Button>
+                    ) : null
+                  }
+                />
+              </Suspense>
+            </div>
         </Card>
       )}
 
       {showWingMap && (
         <Card className="flex min-h-[320px] flex-1 flex-col overflow-hidden p-3 md:min-h-[480px] md:p-4">
-          <ArnhemR26WingMap
-            selectedWingId={null}
-            onSelectWing={handleWingSelect}
-            floatingTip={<R26MapTip onGo={goToR26WingB} />}
-          />
+          <div className="min-h-0 flex-1">
+            <Suspense fallback={null}>
+              <HanCampus3DMap
+                campus="arnhem"
+                onSelectWing={handleWingSelect}
+                overlay={<R26MapTip onGo={goToR26WingB} />}
+              />
+            </Suspense>
+          </div>
         </Card>
       )}
 

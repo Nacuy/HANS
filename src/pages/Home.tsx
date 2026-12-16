@@ -17,9 +17,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Urls } from "../data/urls";
 import type { Page } from "../types";
 
-const ArnhemCampusOverviewMap = lazy(
-  () => import("@/components/ArnhemCampusOverviewMap")
-);
+const HanCampus3DMap = lazy(() => import("@/components/HanCampus3DMap"));
 
 const primarySystems = [
   {
@@ -159,16 +157,12 @@ export function Home({ onNavigate }: { onNavigate: (page: Page) => void }) {
             <div className="absolute inset-0">
               <Suspense
                 fallback={
-                  <div className="flex h-full w-full items-center justify-center bg-slate-100">
+                  <div className="flex h-full w-full items-center justify-center bg-[#F3F0EE]">
                     <div className="size-8 animate-pulse rounded-full bg-slate-200" />
                   </div>
                 }
               >
-                <ArnhemCampusOverviewMap
-                  selectedBuildingId={null}
-                  onSelectBuilding={() => {}}
-                  preview
-                />
+                <HanCampus3DMap preview />
               </Suspense>
             </div>
             <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-slate-900/55 via-slate-900/20 to-transparent px-5 pb-4 pt-16">
