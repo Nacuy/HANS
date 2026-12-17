@@ -64,14 +64,6 @@ const primarySystems = [
     url: Urls.outlook,
   },
   {
-    id: "isas",
-    name: "iSAS",
-    icon: <FileText size={18} />,
-    color: "#2E7D32",
-    bg: "#E8F5E9",
-    url: Urls.isas,
-  },
-  {
     id: "gitlab",
     name: "GitLab",
     icon: <Cat size={18} />,
@@ -94,6 +86,14 @@ const primarySystems = [
     color: "#6A1B9A",
     bg: "#F3E5F5",
     url: Urls.ans,
+  },
+  {
+    id: "isas",
+    name: "iSAS",
+    icon: <FileText size={18} />,
+    color: "#2E7D32",
+    bg: "#E8F5E9",
+    url: Urls.isas,
   },
 ];
 
