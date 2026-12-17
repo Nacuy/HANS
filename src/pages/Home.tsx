@@ -143,7 +143,7 @@ export function Home({ onNavigate }: { onNavigate: (page: Page) => void }) {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
           {primarySystems.map((sys) => (
             <a
               key={sys.id}
@@ -158,7 +158,7 @@ export function Home({ onNavigate }: { onNavigate: (page: Page) => void }) {
               >
                 {sys.icon}
               </span>
-              <span className="min-w-0 flex-1 font-poppins text-xs font-semibold text-slate-800 group-hover:text-indigo-600">
+              <span className="min-w-0 flex-1 truncate font-poppins text-xs font-semibold text-slate-800 group-hover:text-indigo-600">
                 {sys.name}
               </span>
               <ExternalLink
