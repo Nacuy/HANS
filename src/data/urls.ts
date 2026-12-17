@@ -9,6 +9,8 @@ export const Urls = {
   studiepuntenRegelementen:
     "https://www1.han.nl/insite/studenten/jouw-opleiding/hbo/ict/voltijd/rechten-en-plichten/bacheloropleiding-ict-voltijd.pdf",
   studentenverenigingICT: "https://svxtend.nl/",
-} as const
+  gitlab: "https://gitlab.aimsites.nl/",
+  hogeschooltaal: "https://www.hogeschooltaal.nl/",
+} as const;
 
-export type UrlKey = keyof typeof Urls
+export type UrlKey = keyof typeof Urls;

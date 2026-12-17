@@ -348,23 +348,28 @@ function Ground({ data, c }: { data: CampusData; c: Center }) {
   return (
     <group>
       {/* Same colour as the sky, unlit: no visible edge anywhere. */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]}>
+      {/* The flat layers below sit only centimetres apart while the camera is
+          hundreds of metres away, so the depth buffer cannot tell them apart and
+          they z-fight (flicker) while the preview rotates. They therefore skip
+          depth writes and are drawn strictly bottom-up via renderOrder; the
+          buildings (renderOrder 0) still depth-test and draw on top. */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} renderOrder={-11}>
         <planeGeometry args={[20000, 20000]} />
-        <meshBasicMaterial toneMapped={false} color={COLORS.background} />
+        <meshBasicMaterial toneMapped={false} color={COLORS.background} depthWrite={false} />
       </mesh>
       {/* Slightly warmer ground under the campus. */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[c.x, 0, c.z]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[c.x, 0, c.z]} renderOrder={-10}>
         <circleGeometry args={[FADE_END, 96]} />
-        <meshBasicMaterial toneMapped={false} color={COLORS.ground} />
+        <meshBasicMaterial toneMapped={false} color={COLORS.ground} depthWrite={false} />
       </mesh>
       {/* Radial vignette over all flat layers: transparent in the middle,
           background-coloured from FADE_END outwards. */}
       <mesh geometry={vignette} position={[c.x, 0.6, c.z]} renderOrder={2}>
         <meshBasicMaterial toneMapped={false} vertexColors transparent depthWrite={false} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[c.x, 0.6, c.z]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[c.x, 0.6, c.z]} renderOrder={-1}>
         <ringGeometry args={[FADE_END - 0.5, 20000, 96, 1]} />
-        <meshBasicMaterial toneMapped={false} color={COLORS.background} />
+        <meshBasicMaterial toneMapped={false} color={COLORS.background} depthWrite={false} />
       </mesh>
       {/* Catches building shadows only. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[c.x, 0.4, c.z]} receiveShadow>
@@ -372,16 +377,26 @@ function Ground({ data, c }: { data: CampusData; c: Center }) {
         <shadowMaterial opacity={0.16} depthWrite={false} />
       </mesh>
       {areas.map(
-        ({ k, geom }) =>
+        ({ k, geom }, i) =>
           geom && (
-            <mesh key={k} geometry={geom}>
-              <meshBasicMaterial toneMapped={false} color={AREA_STYLE[k].color} side={THREE.DoubleSide} />
+            <mesh key={k} geometry={geom} renderOrder={-9 + i}>
+              <meshBasicMaterial
+                toneMapped={false}
+                color={AREA_STYLE[k].color}
+                side={THREE.DoubleSide}
+                depthWrite={false}
+              />
             </mesh>
           )
       )}
-      {roads.map(({ k, geom }) => (
-        <mesh key={k} geometry={geom}>
-          <meshBasicMaterial toneMapped={false} color={ROAD_STYLE[k].color} side={THREE.DoubleSide} />
+      {roads.map(({ k, geom }, i) => (
+        <mesh key={k} geometry={geom} renderOrder={-5 + i}>
+          <meshBasicMaterial
+            toneMapped={false}
+            color={ROAD_STYLE[k].color}
+            side={THREE.DoubleSide}
+            depthWrite={false}
+          />
         </mesh>
       ))}
       {parkingMarkers.map((p, i) => (
@@ -908,7 +923,7 @@ export default function HanCampus3DMap({
           camera={{
             position: [center.x, 420 * camDist, center.z + 360 * camDist],
             fov: 40,
-            near: 3,
+            near: 8,
             far: 5000,
           }}
           gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping }}

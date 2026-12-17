@@ -7,6 +7,8 @@ import {
   Mail,
   FileText,
   CheckCircle2,
+  Cat,
+  SpellCheck,
 } from "lucide-react"
 import { Urls } from "../data/urls"
 import type { NavItem, HANSystem } from "../types"
@@ -98,6 +100,28 @@ export const hanSystems: HANSystem[] = [
     bg: "#F3E5F5",
     icon: <CheckCircle2 size={22} />,
     url: Urls.ans,
+  },
+  {
+    id: "gitlab",
+    name: "GitLab",
+    category: "Ontwikkeling",
+    description:
+      "Beheer je code, werk samen in repositories en volg issues en merge requests van je projecten.",
+    color: "#E24329",
+    bg: "#FCEDEA",
+    icon: <Cat size={22} />,
+    url: Urls.gitlab,
+  },
+  {
+    id: "hogeschooltaal",
+    name: "Hogeschooltaal",
+    category: "Taalvaardigheid",
+    description:
+      "Oefen je Nederlandse taalvaardigheid en bereid je voor op de taaltoets.",
+    color: "#00796B",
+    bg: "#E0F2F1",
+    icon: <SpellCheck size={22} />,
+    url: Urls.hogeschooltaal,
   },
   {
     id: "studentenverenigingICT",

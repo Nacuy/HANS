@@ -11,6 +11,9 @@ import {
   MapPin,
   Star,
   Video,
+  Cat,
+  CheckCircle2,
+  SpellCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -61,6 +64,30 @@ const primarySystems = [
     url: Urls.outlook,
   },
   {
+    id: "gitlab",
+    name: "GitLab",
+    icon: <Cat size={18} />,
+    color: "#E24329",
+    bg: "#FCEDEA",
+    url: Urls.gitlab,
+  },
+  {
+    id: "hogeschooltaal",
+    name: "Hogeschooltaal",
+    icon: <SpellCheck size={18} />,
+    color: "#00796B",
+    bg: "#E0F2F1",
+    url: Urls.hogeschooltaal,
+  },
+  {
+    id: "ans",
+    name: "ANS",
+    icon: <CheckCircle2 size={18} />,
+    color: "#6A1B9A",
+    bg: "#F3E5F5",
+    url: Urls.ans,
+  },
+  {
     id: "isas",
     name: "iSAS",
     icon: <FileText size={18} />,
@@ -95,10 +122,6 @@ export function Home({ onNavigate }: { onNavigate: (page: Page) => void }) {
         <h1 className="font-poppins text-3xl font-extrabold tracking-tight text-slate-900 md:text-4xl">
           Welkom bij <span className="text-indigo-600">HANS</span>
         </h1>
-        <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-500 md:text-base">
-          Jouw centrale startpunt voor systemen, interactieve plattegronden en
-          praktische studenteninformatie.
-        </p>
       </section>
 
       <section className="space-y-4">
@@ -120,7 +143,7 @@ export function Home({ onNavigate }: { onNavigate: (page: Page) => void }) {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
           {primarySystems.map((sys) => (
             <a
               key={sys.id}
@@ -135,7 +158,7 @@ export function Home({ onNavigate }: { onNavigate: (page: Page) => void }) {
               >
                 {sys.icon}
               </span>
-              <span className="min-w-0 flex-1 font-poppins text-xs font-semibold text-slate-800 group-hover:text-indigo-600">
+              <span className="min-w-0 flex-1 truncate font-poppins text-xs font-semibold text-slate-800 group-hover:text-indigo-600">
                 {sys.name}
               </span>
               <ExternalLink
